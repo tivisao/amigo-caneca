@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo Caneca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festivo e caloroso, como um cartão de fim de ano entre colegas
+   IDEA: a caneca é o presente — o nome do seu amigo aparece estampado nela
+   PICTURE: a lista de nomes é a peça principal; ao clicar, uma caneca grande revela o amigo
+   COLOUR and TYPE: vermelho natalino profundo, caneca branca, acento dourado; Fredoka + Nunito
+   LAYOUT: título, busca, nomes agrupados por setor; revelação em painel por cima */
+:root{color-scheme:light dark;--bg:light-dark(#b3122b,#5c0a17);--bg2:light-dark(#8f0e22,#3f060f);--ink:#fff;--soft:light-dark(#ffd9de,#e9b8bf);--gold:#ffc94a;--mug:#fffaf5;--mugs:#e9ded4;--coffee:#6b3b22;--chip:color-mix(in srgb,#fff 14%,transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,var(--bg) 40%,var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:0 auto;padding:clamp(28px,5vw,52px) 18px 48px}
+header{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+header svg{width:72px;height:72px;flex:none}
+h1{font:700 clamp(32px,6vw,48px)/1.05 Fredoka,sans-serif;margin:0}
+.sub{color:var(--soft);margin:4px 0 0}
+.search{position:sticky;top:0;z-index:2;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+input{font:600 17px/1 Nunito,sans-serif;width:100%;height:52px;border-radius:14px;border:0;background:#fff;color:#4a0812;padding:0 16px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h2{font:600 18px/1.2 Fredoka,sans-serif;margin:22px 0 10px;color:var(--soft)}
+h2 span{font:600 14px Nunito,sans-serif;opacity:.75;margin-left:6px}
+.grid{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+.p{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--chip);cursor:pointer;font-weight:700;line-height:1.25;transition:background .15s,transform .15s}
+.p:hover{background:color-mix(in srgb,#fff 24%,transparent);transform:translateY(-1px)}
+.p:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.p i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#4a0812;font:700 13px Fredoka,sans-serif;font-style:normal}
+.p.seen{opacity:.6}
+.empty{color:var(--soft);padding:20px 0}
+.ov{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:rgba(30,0,6,.72);backdrop-filter:blur(4px)}
+.card{width:min(100%,430px);border-radius:24px;padding:24px 20px 22px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,var(--bg),var(--bg2));box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.card .hi{font:600 20px/1.3 Fredoka,sans-serif;margin:0}
+.fig{position:relative;width:min(100%,340px);aspect-ratio:380/350;margin:4px auto}
+.fig svg{width:100%;height:100%;overflow:visible}
+.steam path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:0;animation:st 2.6s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:.6s}.steam path:nth-child(3){animation-delay:1.2s}
+@keyframes st{0%{opacity:0;transform:translateY(10px)}40%{opacity:.55}100%{opacity:0;transform:translateY(-22px)}}
+.label{position:absolute;left:14%;right:30%;top:40%;height:40%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7a1020}
+.label small,.label em{font:600 13px/1.3 Nunito,sans-serif;font-style:normal;color:#9a5a62}
+.label b{font:700 clamp(17px,5vw,23px)/1.1 Fredoka,sans-serif;text-wrap:balance;margin:2px 0;animation:pop .5s .2s both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.close{font:600 17px/1 Fredoka,sans-serif;height:48px;padding:0 28px;border:0;border-radius:14px;background:var(--gold);color:#4a0812;cursor:pointer;margin-top:6px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.ask{color:var(--soft);margin:6px 0 12px}
+.code{font:700 20px/1 Fredoka,sans-serif;text-align:center;max-width:260px;height:54px;color:#5c0a17;display:block;margin:0 auto 8px}
+.tag{margin-left:auto;font:600 12px Nunito,sans-serif;color:var(--gold);white-space:nowrap}
+.warn{background:color-mix(in srgb,#000 22%,transparent);border-radius:14px;padding:12px 16px;color:var(--soft);margin:8px 0}
+#msg{min-height:1.5em;margin:8px 0 4px;font-weight:700;color:var(--gold)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.close.ghost{background:transparent;color:var(--soft);border:2px solid color-mix(in srgb,var(--soft) 50%,transparent)}
+.close:disabled{opacity:.6;cursor:wait}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M70 38h6a14 14 0 0 1 0 28h-6" fill="none" stroke="#fffaf5" stroke-width="7"/><path d="M14 30h58v46a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z" fill="#fffaf5"/><ellipse cx="43" cy="30" rx="29" ry="5" fill="#6b3b22"/><path d="M32 20c-4-6 4-8 0-14M46 20c-4-6 4-8 0-14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>
+    <div>
+      <h1>Amigo Caneca</h1>
+      <p class="sub">Clique no seu nome. Na primeira vez, crie uma senha só sua. Depois, é com ela que você vê seu amigo.</p>
+    </div>
+  </header>
+  <div class="search"><label for="q" hidden>Buscar nome</label><input id="q" type="search" placeholder="Procure seu nome…" autocomplete="off"></div>
+  <p class="warn" id="warn" hidden></p>
+  <div id="list"></div>
+</main>
+
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="hi">
+  <div class="card">
+    <p class="hi" id="hi"></p>
+    <form id="pw" autocomplete="off">
+      <p class="ask" id="ask"></p>
+      <label for="senha" hidden>Senha</label>
+      <input id="senha" class="code" type="password" maxlength="30" placeholder="Senha" autocomplete="off">
+      <label for="senha2" hidden>Repita a senha</label>
+      <input id="senha2" class="code" type="password" maxlength="30" placeholder="Repita a senha" autocomplete="off" hidden>
+      <p id="msg" role="status"></p>
+      <div class="row"><button class="close ghost" type="button" data-close>Cancelar</button><button class="close" id="ok" type="submit">Ver amigo</button></div>
+    </form>
+    <div id="res" hidden>
+    <div class="fig">
+      <svg viewBox="0 0 380 350" aria-hidden="true">
+        <defs><linearGradient id="body" x1="0" x2="1"><stop offset="0" stop-color="var(--mug)"/><stop offset=".75" stop-color="var(--mug)"/><stop offset="1" stop-color="var(--mugs)"/></linearGradient></defs>
+        <g class="steam"><path d="M110 92c-12-18 12-26 0-46"/><path d="M160 92c-12-18 12-26 0-46"/><path d="M210 92c-12-18 12-26 0-46"/></g>
+        <ellipse cx="170" cy="332" rx="150" ry="14" fill="#000" opacity=".22"/>
+        <path d="M270 150h22a44 44 0 0 1 0 88h-22" fill="none" stroke="var(--mugs)" stroke-width="22"/>
+        <path d="M270 150h22a44 44 0 0 1 0 88h-22" fill="none" stroke="var(--mug)" stroke-width="12"/>
+        <path d="M50 110h220v170a40 40 0 0 1-40 40H90a40 40 0 0 1-40-40z" fill="url(#body)"/>
+        <ellipse cx="160" cy="110" rx="110" ry="14" fill="var(--mugs)"/>
+        <ellipse cx="160" cy="110" rx="100" ry="9" fill="var(--coffee)"/>
+        <path d="M60 300c6 10 18 16 30 18" stroke="#fff" stroke-width="5" fill="none" opacity=".8" stroke-linecap="round"/>
+        <g fill="var(--gold)"><path d="M330 60l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/><path d="M28 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="350" cy="140" r="4"/></g>
+      </svg>
+      <div class="label"><small>Você tirou</small><b id="para"></b><em id="loja"></em></div>
+    </div>
+    <button class="close" id="close" type="button" data-close>Fechar</button>
+    <p class="note">Presente: uma caneca. Guarde segredo! Esqueceu a senha? Fale com a Evellen.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const D = {"salt": "LHFXXnYJCtIVqWpZmp3RzQ==", "iter": 150000, "e": [{"id": "002c09db74878294e0953e76cc00c766", "iv": "KJkIkmPfeYyb/FRk", "ct": "aNvZYi6ORMEmWbQm743YTK6RXzU/bZrb1moHfwDaZzZaN97XyVqqEn7EsXIY7H2M+7I3lKbC9grZJa8VCgsd3Po9+ZCfaJTdcm3XqZykkeqS6Igp9LcIvaITy9laAE63+rtXgzg6sRcjUyJP"}, {"id": "103685c08d02637eab1d99f92ed4ac69", "iv": "lqlp968WqdJlRjCF", "ct": "89pfAWjwSkQaN/O+1Z7KT7qD/Q4iGTk+sstnsF+UFVhFjBiEIGHrlJHpUmD97BKiyMlmqhjl7jZiZaCQrRDCWdXZwPJ/xzbUmVEmKoDsNygQQ3dausPxXUzWBEIpYwN+NXHpQATAh92D"}, {"id": "196431748571afb043753ba8ab142a1c", "iv": "+v3ItY7cPsdThbkE", "ct": "DVh7b9zT7tE6X4QDDIYMx2+a6zr7DU4D+Og4mUAr1KA69jgq9jfhfDtEM3p+eQ/xfD1JKpAsRIX9MIjjnBFYJXXfYSkUCMOBA4q1yHrsbKaezyaFZjpsa6QDPm+M4WjeYsU6h1J20qAEO/M="}, {"id": "2bf8c4ac41048c04deb738ea0ad0cd44", "iv": "4DNArAOc6i3nbZv4", "ct": "cHs029XI0XR6qgfjYpSL53UbcLfh1r4FQ1kwV8uvINr7fqyA/tQMX8gIjTmvnHZCX/2tQ25F319JXUBPeebs8K6EadEZlLmkb7YbjchmI7EypMV4yhqUuYXZYA=="}, {"id": "32f59e21c686c62c54545a5fb394b320", "iv": "CTRBy+1YuUcPZyzD", "ct": "LTN9F0zhpc/Ttoon8JUfpy++Edamsm3oqMJ2o86HQ7K1IdonKXhA0QMO/A1sCK8lP/5jx3CBIT40Cb5MV6+In6AKGOm2jgpWMsMasfKy5vKuzBQhPLORPP4GCFCnQA=="}, {"id": "3314db0f9ef44aeb83ebf04d27953f40", "iv": "JJMXRYsxX7uAT0UZ", "ct": "j/HI3V+4aPOMl1qv8lbWEJXOoRmOwaebDrKUegkL73pB4os9LGuQWyQyiHpJfQR8sg77JaY7cg5DWZ9igWR1boUSIXhKL+t5nmSi4Cep6rGCEuppOr9E1qOJC7MizvUfyeHqnSm6og=="}, {"id": "34235e88cd4476942be4d4291b46ead5", "iv": "gjpdm016uXv3JCU3", "ct": "MEKwnNsT+6Ug6w8Ifbi7oFQeUapJAsPht8/hufYEnexB3cVWMTsdR/32whtBKLI/ubmbaUFgFuc4dp5O937gNyXM5H+SRND9iuCpeRd+XxzzX1qn5IfU7ZiBeaQUHK2pQnIrvC+rv7Jf3408HioamHt7oA=="}, {"id": "344d67d30119279776f9002d55d0e317", "iv": "zZPzJpl0J9jjRMC0", "ct": "chf1+ox+A1wVL8nDBwy12o7EldCd4Br8eTYopVyy9JFMzpLgks0ewXTqSmtoFpDjo+aTMrZPmcfK4G/X0farQDkvsHSImI2aa/B+Pb0kaPx9ZGVp6Dheflp4QfHpy0HqEBii3Itw+PZnN5/Q5g=="}, {"id": "35822f846759614d01ff6b6341826ced", "iv": "uW9yhL2lPDG9lfI7", "ct": "IBBA3BgxnrCbosI+KfhdnaIr+9jYccVTmq8FcuQL4yvmCH64x1zA/h+DhuhYZK62n40D80bQ5ZMxTQRBbiEGKa9XU19fFfxrDeG4TVIHP0Sx9dCDb5NLeCVWBaiiWcRHi22p"}, {"id": "3bd4cbd255446f33efc17597dae7256e", "iv": "FuagG4UkTKv4YmoG", "ct": "qi6SpH7aX04j2SB3TBh2hPcGJn67jhfO3IpAGQ/NOX65hTAO9fxKExt6u2kGA4Ov6CXB7qIm6MBhJdrl+r9FMubttR1dhPpXn63ksZ920esLBSUn1mMXQBH0dmU="}, {"id": "3daacbea8c9705655d0fcc2577ed03ad", "iv": "raZd9+/q3aVjfqQg", "ct": "W98MRKY3IKteYY6lSDljt0mmN+65tGVEZeUFf8bNA0y2vmHA4HdfNntTpf7UPoYYjzrX4gh1pYybUwdhuhjjmqDUCTDBSOudSQUkSOZ429IWSfI9iHfGWPCrxd1qiI6evCrLk0lkxg=="}, {"id": "412a326835cf9d06c63ce58aa8038cb6", "iv": "iT9TB9fNaz+61amS", "ct": "XyNzunYHaNoMawr5C92tkHbpLjZstSgr2rFsMSL2zO/0CLDjbTBX9ZR1vMaWuo0smdPNUvyanRC2EBMKJjIdlBCOxql2NIPrNDgFwno/GGrivonrMv56orStcqGd+Im96AYSuU3hmF+auA=="}, {"id": "42abbde24bc487beb31a7f88f293d259", "iv": "J4XvT2fPrWQ6kV4j", "ct": "jhpqdmYezaeSMtEy+eqKmUlfbaoZp3NlIfWnQlowHIC+6IeP9N3QmfIxVXLGCR5bTj9lx8T0Gvrc3TkPNu1RZ7gxjXjFi8gB4WeczBvxu2+nLBIeczv9zn+R9X1rmYo4dcs6Nnykiq8CYFnU"}, {"id": "44f6510b29685052ceec91289f55fa48", "iv": "iXpbxkr3H2tFDDfJ", "ct": "HT/lp1xCVPwVVbQX1g8Vbc5nGi9z4V260DgRItNiiaDPmA+X4AANUNQPhiLKV8r5l3RzNW7dK0Qz+pNy9qNwFW8haRV7bnpyTq1Ab1NYcs7Otayt+rDFLDqOFFdmnYxKMiwsQ05EXTCQJyXCfefiGrQ="}, {"id": "4a56c73e9cbfea569b9b51adc47e706e", "iv": "Vh9jKajMpKoOxNLj", "ct": "xzHi8dX8CRfUIyve741NAG3mIx7K+XA0TJxtm0YhLirggSSgPWy75EP5ZjFCQBupxtxCOWAX4y4HrMEO/RAIM0Fa1uFq1tIJScRPF1QcujoJQ0fnHo/C0AfgikUmxRECuumLdhcswdfInsWz"}, {"id": "5138f7b45489a62a69619af700dc8b08", "iv": "wfX6kAjgRsZ4i91B", "ct": "RvMvI/hKWIbo4r4TI9UDxVFBmFpy3d79SjZJ91RJxqR4KHLz+e+pQtEKdX4w0/aiYThc2Mb4UASq0hS1NXmJJvOlBxSdtrrWdC6MVhum4HD9d4YkLlT9WP6YtnAPtJZujd8MD3U="}, {"id": "515fe6b062fea9d4aa15ab45647e158c", "iv": "TQqfstjFMkTOhRAY", "ct": "bjYbg9RHtOn4qMvly+ysVw90rqgQ6iNkFj+T1buTfP/9e6BnMM+5yut21X/0tqNuNlfiWdj91aGZDX5bBHyZ0k46b011MG42CRLv2DfCYPUMzuVYiyHoH5/TCNRyg2vYU/9IrgHl8rvAqkovI/OF+V2S3A=="}, {"id": "649da12e1f7593af9c31f86c9dac9fcc", "iv": "XLgAFsAZOOWQx2Fa", "ct": "zoXO7ciLocLAuKXzIsZZMECDULJ+buwR6aVatItrfx9jBgBcRddGCgJ+dLTO51+2i8s+n9ITDjq7vW9Dd7YpV4oWet2WjeIMpEpVpYDv56/BOvr7PIelYox9avmXlLJnB0gFEzEm1DPPIHDm7z1Ypn4="}, {"id": "6aca5beeee451d9da063194e7b3acdde", "iv": "InFYiZl1PRqxgpDZ", "ct": "X7teR/hqaPONLAPBqRPSn13f/DEoYsgapUGUrFSAbXB8reIDpCgzIGsXIUvLazcB+av5q4RSn3xUNix3OD76OC9ENjfnGpkLoK4/5ToMP9owCAMlecgJJ/8OqeVOW3rfeBh0CB2Wi/E="}, {"id": "6e0aeb992eb6e644548e9cb5cb21aca8", "iv": "tZBZh+0I1rV9yJ9n", "ct": "Mavbhnn0qGwO0swoSLc3PqlcSy4xBuJ16L5EQ/2Vyx0VQdG2kVnSLdKQQmzkRfNJNkSw9zKgiX4MdP1jrko+HYWOmqORt1T6g4n4b+G5M9hH2OewYfKsgjXpN6TrQAgvuXTtPw=="}, {"id": "73d4ff6828781b8bd60148cd6ebfa8ac", "iv": "FYWqrhtqSj0hwiDY", "ct": "rPJjA0lgWHoL39aEkjZe4+AM4yu7vsh8mRTdgizadG3cRvxXgO4GFDgzwyOd58xmJIKkUj4Hl09MiF7aEZ8bTv4+9ckwh0tcY76rFiBKxrIZJZR7VBvMTOzgRuH7OPyO1DPHXZeSJmEP"}, {"id": "787afa14041badb204cd2afeee1a4132", "iv": "wNEbFWzHCtVFYPgM", "ct": "GFY1YPn46wrC9Aak5c/Kv0A19WOk2oQe3FL9jFKUGkjFM9nDEq/XO6oNoCcABwudrkSQkb6pP4rnBors0X7Q2b9UEjLDdDmxFxWnNORamXxVBydEkOK0dF4DUCljQRJt7ocq4KBaWQ=="}, {"id": "7da39ad8a689d3f7a0d1145ad25a231f", "iv": "jz/f5k8B4PGXHeB3", "ct": "VQF/xDp8JVJopjq/EuukefU2huQvAZwqbtd6jZmw+SYvxt0BXR/muxyUzaX9XSziO9nmCaX6VOxfoTHrEVuVExKPWJqpBXNme8y2FiELk7zYTcaND4A8VTpZqb+zGGqiqxeEv17AWj/Q"}, {"id": "89219103bf06bef2d910a893c20a2aca", "iv": "I4nJxnGFhrXIbhXR", "ct": "WjVarv4HoFUgW2FY8UYrQRz4A/G172LnOqVKBJXs/LuntQO4vGsCCiK7sdjgffgyo1vU6TdmGOYsYDS6vglLgoRW5MyXIjxlgJFCdlfVCennyiPXpBHwnQ8j5Qu/AdRE"}, {"id": "9c2953992cff2b8a3181f47c84da78c9", "iv": "Ja3Fs9WjgOhkPpY2", "ct": "2p3xlKfoICRE3TYr6oGpEMsk2Bmvw0k6OLbwGDFxJslC2kk+0eBcoOKvo5JFIiZ5Dbhjv9WT86ccUY7djiqgg3oGRkq88jIlAyhc6u24+sRRlZUcZHVL0UIRKhIJTsEq1+N4rVHCg+VHQTnkvxutpzIJlGhnu2o="}, {"id": "a78de11b28000708291499b3673e7be8", "iv": "sKWZfiP5u8qM/7uQ", "ct": "ZGivmlIavgDHgNs4x+nxWKORQgq8pdh8NEhlDCeCs1FFVk1TtmSlz8KFVBmcr3oYDoM5+OkU01j8kbrPQDbnFCXEdzmPfMXUUA9FhTUYx8scGS9eR7KByEY+vUpcWYg="}, {"id": "a95e17319e28d83a7523f6b73195e597", "iv": "Xng3J65Mk84Kwv/C", "ct": "HCWwdQvEYg7sJ6HIek4dBAbjwRFrIVJkeY5V7PEIY6/l+ZGqghTqryoQjjy4oIVyZWi435KZRB19H4r1GjqUuLDBRB9WtYwkEeAhQIFmdVeyfsZUnt5V17jRL2Yxle6E/O9VqXTYYvy7h1QOdA=="}, {"id": "b30017ae9006e179af6d5aa053633f04", "iv": "8vKDMWzHnDiTye5F", "ct": "cOqrmk7/7wsS0rD0K5E56t3WCnpSzzG+mJtCnFb+h0S+2tGG9tCiKKOLlc7olwGC9+BWhgdi5bFzSCmJZhawva+/iFWesldOtexCpHLwKFG1MRcTRxPRDUL/MAzJE+VEZ+G14md5RublmFnLSb/L0dIpWg=="}, {"id": "b7fdc66bd388d0cb4a0509b023653e9c", "iv": "Ee7lKGFE1KwasPhj", "ct": "+A4IjPCc/CtufU1JRUMhrtnYjr3lbUCB/y+G7Q+sU9eXfkwj10EvPEq4H+ezPKFLCWmZiBmf2zp8sONpNXmNXlQTNaNDsKgoZT7r4Axwi9p2jO8DmW5KzmH7DaQlP6p33gNYjjmHAI7tgGbbaQ=="}, {"id": "c79cb4ece58106c6ca9a1cd8a96278be", "iv": "nXEiJ6i9wGM9EPjW", "ct": "g2K+IbHCh33ZNf3QqcvhISdsynHcB/ApLHmcfEq3IvJYQKTgOvK+1Yc6UdKx6dZt0b+p3l9vf/InS40ADDxmM4v1+aBnMuNgANaGwbZaZImcJdpqOjqBJHwBL5VbLZG7s0s1CPU3rUtteUE="}, {"id": "c928262d720992a8ca7b9102c7fc54f0", "iv": "ZqMHAIv8HnFytqEq", "ct": "UHXFeQX5ecoW0A5rFtXeGdW3CwMkfMbPDhma7u1O5Uugx264h1EfmecSR5mOnfBwul/9hpdmpJWueHxx5POVJ2DsbqjmC5+eO+4BcnJtiLfKstrabOE4CcX9PS/FR1zOEde1a7psFUyix7Fv"}, {"id": "ca84dbe58be2e1926b7128725fe8fb67", "iv": "hul45doV8pXH9cKP", "ct": "j33WQmL03KGbG9YCO++dD0CJr9xFzZl13RAGivL2OiVxCs6UM5OTCqE6DsTnd26jb6Z8uKZps+bXs5O0/pI71PAekmXYXyubuWebB6IlBxYTGH5u0tqgEJl4VW9V"}, {"id": "d04b6dbde5b7f0fa25983b43b7bca376", "iv": "9NJL1NuX79hx2Zhu", "ct": "rG+zVkNEcm/V9m0kTuwTe3Pzp9L50GdW1+6T2HHDcalRd6YVhreRjqv8hwDg0c2NQb00bZV8nKOL291nAUXekQHZ/PbF5LAkfrSD+2svKSJ81IBOkaVZHMM9qsF2t5lBdsg="}, {"id": "d8bae3bb92945f00873ae5b02f751b15", "iv": "0gj6c7qIZUDbPcvp", "ct": "gDemjfUy0puK5kZarKTigDTYgPjFZFAKEhxC5fg734TrfarEbMzY13VIc05Cp7yV0VGYhkPGbEiQYseNwxCXxZui1qOjsOEbg/KYPycgPwd8nJigx1yFKEMIC8u9"}, {"id": "e0bcdea9405c3bd588d7817b58640333", "iv": "6yG+jO1X5j2DKZ15", "ct": "yoVl8r4Wk+eErFiPUXx2SPsva0Os+OsValfg8nIQQFcgLEtnB5LHcAAnn5TBaTrkWHvHeKfxH+tBw262nD1kkrS9RBT2FEJphqs21kIOwBPsML6FBCk+iguBqp0Qa+d4xgJ7UGgQm39LQ05XXVg2M9ZZxs8="}, {"id": "e0bf1eeb8b91984afde7eb20f0d8afe7", "iv": "p5yP+Gj98SnL1MKf", "ct": "Bk6VOggoC/5ux8gpfl2lV4zJ0TDwKIfaISsu8NggtcRY6CX6CkyMEz8iLzYLvGdghHIlK7XnU6m4RWyq7qw4cyV9bgFJcpRfEc7TpcafSK6nSzkAXhIiH8jQ8ZzDVwjvnGWMybLstg=="}, {"id": "e2376be86a9ed5e24342d1115d1d8f13", "iv": "B3qJqnvYSyV7mQrU", "ct": "u3iBjIulDm5w7pflxxU1+J8CQ5fX0yZP/4txJbead+Zlp+y5oBWGbGl3ILl6mB6VQ/L0IXeUhzzOb1bdzxTLzlKgRxqA9h48rmIMDUzRfLOwp+RPjRtzibR+HHnsLG4lk3/RCnFTAQ5awg0ajA=="}, {"id": "e4a56763f0289ec76f0974549a4be96b", "iv": "nxeFKewF4bHVFjII", "ct": "fIcQ8VHbpJwe5ZC4R+SSh5T6I/iG8di3pIjEzblRYkd1oIMASjZCbcxDnbNUBzo8FoeuOh2jyjNJXxjXu/ay/R1Roj4A9vEJNS96bWIbwsp7FuAPXyrTFAzTiozKbcW5XRYvsMeglF0wFidlhRO78Q=="}, {"id": "e50cef3847bd4b9829e29d52a72a65ef", "iv": "8CrBmV1P+VEGHcZp", "ct": "TrGZZsUuVBSasdhkHqPhnQFzugHPM4eFTA93Lgj+8WgmqpxZSqSJMzrug3YKqmCuncq72ILlw9Q5+qy+HZMV6n6aT6ly467IKGSBPn5Ee+Ba5YJNGt4l11i8Ahro2mOGzITWomoCyV7Cb3Vk9PwYoeunjI8JjKM="}, {"id": "e64a3c0d203b79714239218b55151073", "iv": "YrRUWLDpYrPteMnt", "ct": "371aYXhXLU23/ariJGQacIMu7LWMRrp0sM3gQfZrVHFFKZ0MloWUVy1yz6ojYA2Qn+Qj83gagZc1pP/g17qHWYRvC+6hllIiyb56GVNrrrvmRyd9gmwAe7ZenikBSTfXLHfFPeFYJc8XwFTrp0s8ovdj5g=="}, {"id": "eb23494f61a48dbbfe85e5777c452630", "iv": "u/Vlmuecxb21/nFa", "ct": "EmZ+oGfFeGN5cN30QpBVlLvvjgHOS2qnK6ycJscBbXtZCSdUIypsy1sksK08a5bAHIqyHMs6QZn8KCeULUDb4E2eQLlaXYJZv86wplIYaWphOp4N8RE5gZ5OQNTFrbUWlt0AnYRddEEFMVXV"}, {"id": "f42c10735432f8555a44b3c01f8c5c0f", "iv": "14JdRg+qXtBJJO/e", "ct": "U84PnyLqU9qXjwz/Hq5G+xREe1aCsTqoKEaPQy/D3bp+FRiZ0rfuCmnqL8rRbmgi3Q+maOrxutSJaPuKTKhKjzs/DX6WnSGROLkgtRCl6KcugQHllQtGkmwzFMNwCo8seiOjKow="}, {"id": "ff268a963a6aa67cf1123f2fddeedd23", "iv": "McZBiusCNjw2qxMT", "ct": "B5uh/ZCbroWMj0lQRoUF8DU+URCG0oV99dfZuG86k2Naoe1hYpqu+wRxHkVTJcgC9VSQtZdclXxJFFrcTfmT1PYoBsCgnaES1XJQAEFpJANgjT0Q9F8mIQzrkK+rQA8VDK51xQvNZUA2InmPnt4PTt0="}]};
+const P = [{"n": "Pedrina N."}, {"n": "Carlos B."}, {"n": "Francisco E. S."}, {"n": "Helianor L."}, {"n": "Jose N."}, {"n": "Jose B."}, {"n": "Luis R."}, {"n": "Maria C."}, {"n": "Rian S."}, {"n": "Valeria R."}, {"n": "Lucilene B."}, {"n": "Davy S."}, {"n": "Ana L."}, {"n": "Cristiane N."}, {"n": "Daniel A."}, {"n": "Estefany M."}, {"n": "Evellen S."}, {"n": "Evilly L."}, {"n": "Francisca S."}, {"n": "Francisco J. S."}, {"n": "Francisco O."}, {"n": "Gabriela S."}, {"n": "Hilslene G."}, {"n": "Joel L."}, {"n": "Kailane M."}, {"n": "Lizandra A."}, {"n": "Luana B."}, {"n": "Luana M."}, {"n": "Marcelia M."}, {"n": "Milena O."}, {"n": "Naiara F."}, {"n": "Nathalia R."}, {"n": "Priscila S."}, {"n": "Rafael S."}, {"n": "Regimeire F."}, {"n": "Robson S."}, {"n": "Ryan A."}, {"n": "Thiberio C."}, {"n": "Joao S."}, {"n": "Eduardo C."}, {"n": "Edna C."}, {"n": "Assis C."}, {"n": "Assis J."}];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = a => [...new Uint8Array(a)].map(x => x.toString(16).padStart(2,'0')).join('');
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const setor = s => !s ? 'Convidados' : s === 'ESC' ? 'Escritório' : s.startsWith('LAB') ? 'Laboratório' : 'Loja ' + s;
+const salt = b64(D.salt), byId = new Map(D.e.map(e => [e.id, e]));
+const seen = new Set();
+let lastBtn = null;
+
+async function reveal(code){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:D.iter, hash:'SHA-256'}, base, 512));
+  const e = byId.get(hex(bits.slice(32,48)));
+  if(!e) return null;
+  const key = await crypto.subtle.importKey('raw', bits.slice(0,32), 'AES-GCM', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(e.iv)}, key, b64(e.ct))));
+}
+const ini = n => { const w = n.split(' '); return (w[0][0] + (w.length > 1 ? w[w.length-1][0] : '')).toUpperCase(); };
+
+function render(){
+  const q = norm($('q').value.trim());
+  const arr = P.map((p, i) => [p, i]).filter(([p]) => !q || norm(p.n).includes(q)).sort((a,b) => a[0].n.localeCompare(b[0].n,'pt'));
+  if(!arr.length){ $('list').innerHTML = '<p class="empty">Nenhum nome encontrado.</p>'; return; }
+  $('list').innerHTML = '<div class="grid">' + arr.map(([p, i]) =>
+    `<button class="p${seen.has(i)?' seen':''}" data-i="${i}" type="button">${esc(p.n)}${claims.has(i)?'<span class="tag">com senha</span>':''}</button>`).join('') + '</div>';
+}
+$('q').addEventListener('input', render);
+// URL do Apps Script publicado como app da web (veja o README)
+const API_URL = '__API_URL__';
+let cur = -1, mode = 'login', ready = false;
+const claims = new Set();           // índices que já têm senha
+function warn(t){ $('warn').textContent = t; $('warn').hidden = !t; }
+async function api(body){
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
+  return r.json();
+}
+async function load(){
+  try{
+    const r = await fetch(API_URL + '?acao=status').then(r => r.json());
+    claims.clear();
+    for(const nome of (r.comSenha || [])){ const i = P.findIndex(p => p.n === nome); if(i >= 0) claims.add(i); }
+    ready = true; warn(''); render();
+  }catch(e){ warn('Não consegui conectar agora. Recarregue a página em instantes.'); }
+}
+load();
+async function openFor(i){
+  cur = i; $('msg').textContent = '';
+  $('senha').value = ''; $('senha2').value = '';
+  $('pw').hidden = false; $('res').hidden = true; $('para').textContent = '';
+  $('hi').textContent = P[i].n;
+  await load();
+  if(claims.has(i)){ mode = 'login'; $('ask').textContent = 'Digite sua senha para ver quem você tirou'; $('senha2').hidden = true; $('ok').textContent = 'Ver amigo'; }
+  else { mode = 'create'; $('ask').textContent = 'Primeira vez? Crie uma senha (mínimo 4 caracteres). Não use a senha do seu e-mail ou banco.'; $('senha2').hidden = false; $('ok').textContent = 'Criar e ver'; }
+  $('ov').hidden = false; $('senha').focus();
+}
+$('list').addEventListener('click', ev => {
+  const btn = ev.target.closest('.p'); if(!btn) return;
+  if(!ready){ warn('Carregando… tente de novo em instantes.'); return; }
+  lastBtn = btn; openFor(+btn.dataset.i);
+});
+async function show(i, codigo){
+  const r = await reveal(codigo);
+  $('hi').textContent = 'Oi, ' + r.de.split(' ')[0] + '!';
+  $('para').textContent = r.para;
+  $('loja').textContent = r.loja ? setor(r.loja) : '';
+  $('pw').hidden = true; $('res').hidden = false; $('close').focus();
+  seen.add(i); if(lastBtn) lastBtn.classList.add('seen');
+}
+$('pw').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const pw = $('senha').value;
+  $('ok').disabled = true; $('msg').textContent = '';
+  try{
+    if(mode === 'create'){
+      if(pw.length < 4){ $('msg').textContent = 'Use pelo menos 4 caracteres.'; return; }
+      if(pw !== $('senha2').value){ $('msg').textContent = 'As duas senhas não são iguais.'; return; }
+    }
+    const r = await api({acao: mode === 'create' ? 'criar' : 'entrar', nome: P[cur].n, senha: pw});
+    if(!r.ok){
+      $('msg').textContent = r.erro === 'senha' ? 'Senha incorreta.' : r.erro === 'ja_tem' ? 'Este nome já tem senha. Digite a senha.' : 'Não consegui agora. Tente de novo.';
+      if(r.erro === 'ja_tem'){ claims.add(cur); mode = 'login'; $('senha2').hidden = true; $('ok').textContent = 'Ver amigo'; $('ask').textContent = 'Digite sua senha para ver quem você tirou'; render(); }
+      $('senha').select(); return;
+    }
+    claims.add(cur);
+    await show(cur, r.codigo);
+  }catch(e){ $('msg').textContent = 'Não consegui salvar agora. Tente de novo.'; }
+  finally{ $('ok').disabled = false; }
+});
+function close(){ $('ov').hidden = true; $('para').textContent = ''; $('senha').value = ''; $('senha2').value = ''; if(lastBtn) lastBtn.focus(); }
+for(const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', close);
+$('ov').addEventListener('click', ev => { if(ev.target.id === 'ov') close(); });
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && !$('ov').hidden) close(); });
+render();
+}
+</script>
+</body>
+</html>
