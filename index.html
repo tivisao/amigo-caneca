@@ -140,7 +140,7 @@ function render(){
 }
 $('q').addEventListener('input', render);
 // URL do Apps Script publicado como app da web (veja o README)
-const API_URL = '__API_URL__';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwGR-Yg-hT0aZsIWYCsLYFhEpiOBCJNjBmYObgEI1F9fJnBFgBM8wYRW9Vg4u6XfIQSOA/exec';
 let cur = -1, mode = 'login', ready = false;
 const claims = new Set();           // índices que já têm senha
 function warn(t){ $('warn').textContent = t; $('warn').hidden = !t; }

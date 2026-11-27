@@ -13,7 +13,7 @@ Página do amigo secreto da empresa. Cada pessoa clica no próprio nome, cria um
 2. Vá em **Extensões > Apps Script**, apague o conteúdo e cole o arquivo `Code.gs` (enviado à parte, não vai para o GitHub).
 3. **Implantar > Nova implantação**, tipo **App da Web**: executar como **Eu**, acesso **Qualquer pessoa**.
 4. Autorize e copie a **URL do app da web** (termina em `/exec`).
-5. Em `index.html`, troque `__API_URL__` por essa URL e faça commit.
+5. Em `index.html`, a constante `API_URL` aponta para essa URL (troque se reimplantar com uma nova).
 6. Em **Settings > Pages**, publique a branch `main` (pasta raiz).
 
 ## Esqueceu a senha?
