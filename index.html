@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#1659c7">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amigo Caneca</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +13,7 @@
    PICTURE: a lista de nomes é a peça principal; ao clicar, uma caneca grande revela o amigo
    COLOUR and TYPE: vermelho natalino profundo, caneca branca, acento dourado; Fredoka + Nunito
    LAYOUT: título, busca, nomes agrupados por setor; revelação em painel por cima */
-:root{color-scheme:light dark;--bg:light-dark(#b3122b,#5c0a17);--bg2:light-dark(#8f0e22,#3f060f);--ink:#fff;--soft:light-dark(#ffd9de,#e9b8bf);--gold:#ffc94a;--mug:#fffaf5;--mugs:#e9ded4;--coffee:#6b3b22;--chip:color-mix(in srgb,#fff 14%,transparent)}
+:root{color-scheme:light dark;--bg:light-dark(#1659c7,#0c2f73);--bg2:light-dark(#0d3d94,#06194a);--ink:#fff;--soft:light-dark(#dbe7ff,#bcd0f5);--gold:#ffc94a;--mug:#fffaf5;--mugs:#e9ded4;--coffee:#6b3b22;--chip:color-mix(in srgb,#fff 14%,transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,var(--bg) 40%,var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -22,7 +23,7 @@ header svg{width:72px;height:72px;flex:none}
 h1{font:700 clamp(32px,6vw,48px)/1.05 Fredoka,sans-serif;margin:0}
 .sub{color:var(--soft);margin:4px 0 0}
 .search{position:sticky;top:0;z-index:2;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent)}
-input{font:600 17px/1 Nunito,sans-serif;width:100%;height:52px;border-radius:14px;border:0;background:#fff;color:#4a0812;padding:0 16px}
+input{font:600 17px/1 Nunito,sans-serif;width:100%;height:52px;border-radius:14px;border:0;background:#fff;color:#0c2f73;padding:0 16px}
 input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 h2{font:600 18px/1.2 Fredoka,sans-serif;margin:22px 0 10px;color:var(--soft)}
 h2 span{font:600 14px Nunito,sans-serif;opacity:.75;margin-left:6px}
@@ -30,10 +31,10 @@ h2 span{font:600 14px Nunito,sans-serif;opacity:.75;margin-left:6px}
 .p{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--chip);cursor:pointer;font-weight:700;line-height:1.25;transition:background .15s,transform .15s}
 .p:hover{background:color-mix(in srgb,#fff 24%,transparent);transform:translateY(-1px)}
 .p:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.p i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#4a0812;font:700 13px Fredoka,sans-serif;font-style:normal}
+.p i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#0c2f73;font:700 13px Fredoka,sans-serif;font-style:normal}
 .p.seen{opacity:.6}
 .empty{color:var(--soft);padding:20px 0}
-.ov{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:rgba(30,0,6,.72);backdrop-filter:blur(4px)}
+.ov{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:rgba(2,10,35,.72);backdrop-filter:blur(4px)}
 .card{width:min(100%,430px);border-radius:24px;padding:24px 20px 22px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,var(--bg),var(--bg2));box-shadow:0 30px 60px rgba(0,0,0,.4)}
 .card .hi{font:600 20px/1.3 Fredoka,sans-serif;margin:0}
 .fig{position:relative;width:min(100%,340px);aspect-ratio:380/350;margin:4px auto}
@@ -41,14 +42,14 @@ h2 span{font:600 14px Nunito,sans-serif;opacity:.75;margin-left:6px}
 .steam path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:0;animation:st 2.6s ease-in-out infinite}
 .steam path:nth-child(2){animation-delay:.6s}.steam path:nth-child(3){animation-delay:1.2s}
 @keyframes st{0%{opacity:0;transform:translateY(10px)}40%{opacity:.55}100%{opacity:0;transform:translateY(-22px)}}
-.label{position:absolute;left:14%;right:30%;top:40%;height:40%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7a1020}
-.label small,.label em{font:600 13px/1.3 Nunito,sans-serif;font-style:normal;color:#9a5a62}
+.label{position:absolute;left:14%;right:30%;top:40%;height:40%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0d3d94}
+.label small,.label em{font:600 13px/1.3 Nunito,sans-serif;font-style:normal;color:#5b6f99}
 .label b{font:700 clamp(17px,5vw,23px)/1.1 Fredoka,sans-serif;text-wrap:balance;margin:2px 0;animation:pop .5s .2s both}
 @keyframes pop{from{opacity:0;transform:scale(.8)}}
-.close{font:600 17px/1 Fredoka,sans-serif;height:48px;padding:0 28px;border:0;border-radius:14px;background:var(--gold);color:#4a0812;cursor:pointer;margin-top:6px}
+.close{font:600 17px/1 Fredoka,sans-serif;height:48px;padding:0 28px;border:0;border-radius:14px;background:var(--gold);color:#0c2f73;cursor:pointer;margin-top:6px}
 .note{font-size:14px;color:var(--soft);margin:10px 0 0}
 .ask{color:var(--soft);margin:6px 0 12px}
-.code{font:700 20px/1 Fredoka,sans-serif;text-align:center;max-width:260px;height:54px;color:#5c0a17;display:block;margin:0 auto 8px}
+.code{font:700 20px/1 Fredoka,sans-serif;text-align:center;max-width:260px;height:54px;color:#0c2f73;display:block;margin:0 auto 8px}
 .tag{margin-left:auto;font:600 12px Nunito,sans-serif;color:var(--gold);white-space:nowrap}
 .warn{background:color-mix(in srgb,#000 22%,transparent);border-radius:14px;padding:12px 16px;color:var(--soft);margin:8px 0}
 #msg{min-height:1.5em;margin:8px 0 4px;font-weight:700;color:var(--gold)}
