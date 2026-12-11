@@ -65,6 +65,8 @@ textarea{font:16px/1.4 Nunito,sans-serif;width:100%;border:0;border-radius:12px;
 textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .close.small{height:42px;font-size:15px;padding:0 18px;margin-top:8px}
 #wmsg{margin:6px 0 0;min-height:1.3em;font-weight:700;color:var(--gold);font-size:14px}
+.link{all:unset;cursor:pointer;color:var(--soft);font-size:14px;text-decoration:underline;margin:0 auto 10px;display:block;padding:6px 8px;border-radius:8px}
+.link:focus-visible{outline:3px solid var(--gold)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -93,6 +95,7 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <label for="senha2" hidden>Repita a senha</label>
       <input id="senha2" class="code" type="password" maxlength="30" placeholder="Repita a senha" autocomplete="off" hidden>
       <p id="msg" role="status"></p>
+      <button class="link" id="esqueci" type="button" hidden>Esqueci minha senha</button>
       <div class="row"><button class="close ghost" type="button" data-close>Cancelar</button><button class="close" id="ok" type="submit">Ver amigo</button></div>
     </form>
     <div id="res" hidden>
@@ -183,8 +186,9 @@ async function openFor(i){
   $('pw').hidden = false; $('res').hidden = true; $('para').textContent = '';
   $('hi').textContent = P[i].n;
   await load();
-  if(claims.has(i)){ mode = 'login'; $('ask').textContent = 'Digite sua senha para ver quem você tirou'; $('senha2').hidden = true; $('ok').textContent = 'Ver amigo'; }
-  else { mode = 'create'; $('ask').textContent = 'Primeira vez? Crie uma senha (mínimo 4 caracteres). Não use a senha do seu e-mail ou banco.'; $('senha2').hidden = false; $('ok').textContent = 'Criar e ver'; }
+  $('esqueci').disabled = false;
+  if(claims.has(i)){ mode = 'login'; $('ask').textContent = 'Digite sua senha para ver quem você tirou'; $('senha2').hidden = true; $('ok').textContent = 'Ver amigo'; $('esqueci').hidden = false; }
+  else { mode = 'create'; $('esqueci').hidden = true; $('ask').textContent = 'Primeira vez? Crie uma senha (mínimo 4 caracteres). Não use a senha do seu e-mail ou banco.'; $('senha2').hidden = false; $('ok').textContent = 'Criar e ver'; }
   $('ov').hidden = false; $('senha').focus();
 }
 $('list').addEventListener('click', ev => {
@@ -217,7 +221,7 @@ $('pw').addEventListener('submit', async ev => {
     const r = await api({acao: mode === 'create' ? 'criar' : 'entrar', nome: P[cur].k, senha: pw});
     if(!r.ok){
       $('msg').textContent = r.erro === 'senha' ? 'Senha incorreta.' : r.erro === 'ja_tem' ? 'Este nome já tem senha. Digite a senha.' : 'Não consegui agora. Tente de novo.';
-      if(r.erro === 'ja_tem'){ claims.add(cur); mode = 'login'; $('senha2').hidden = true; $('ok').textContent = 'Ver amigo'; $('ask').textContent = 'Digite sua senha para ver quem você tirou'; render(); }
+      if(r.erro === 'ja_tem'){ claims.add(cur); mode = 'login'; $('senha2').hidden = true; $('esqueci').hidden = false; $('ok').textContent = 'Ver amigo'; $('ask').textContent = 'Digite sua senha para ver quem você tirou'; render(); }
       $('senha').select(); return;
     }
     claims.add(cur); curPw = pw;
@@ -230,6 +234,13 @@ function close(){ curPw = ''; $('ov').hidden = true; $('para').textContent = '';
 for(const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', close);
 $('ov').addEventListener('click', ev => { if(ev.target.id === 'ov') close(); });
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && !$('ov').hidden) close(); });
+$('esqueci').addEventListener('click', async () => {
+  $('esqueci').disabled = true; $('msg').textContent = 'Enviando pedido…';
+  try{
+    const r = await api({acao:'esqueci', nome:P[cur].k});
+    $('msg').textContent = r.ok ? 'Pedido enviado! Quando a Evellen liberar, clique no seu nome de novo e crie uma senha nova.' : 'Não consegui enviar o pedido. Fale com a Evellen.';
+  }catch(e){ $('msg').textContent = 'Não consegui enviar o pedido. Fale com a Evellen.'; $('esqueci').disabled = false; }
+});
 $('wf').addEventListener('submit', async ev => {
   ev.preventDefault();
   if(!curPw) return;

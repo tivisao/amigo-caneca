@@ -18,4 +18,4 @@ Página do amigo secreto da empresa. Cada pessoa clica no próprio nome, cria um
 
 ## Esqueceu a senha?
 
-Apague a senha da pessoa na coluna **Senha** da planilha. Na próxima vez ela cria outra.
+A pessoa clica em **Esqueci minha senha** e o pedido aparece na coluna **Esqueceu a senha** da planilha. Para liberar, apague a senha dela na coluna **Senha**; na próxima vez ela cria outra.
